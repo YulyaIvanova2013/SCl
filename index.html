@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Santa's Elves!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Fredoka One', cursive;
+            background: linear-gradient(to bottom, #1a237e, #283593, #3949ab);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        .screen {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px auto;
+            max-width: 750px;
+            border: 6px solid #ffcc5c;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            display: none;
+        }
+        .active-screen {
+            display: block;
+        }
+        h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 3.2rem;
+            color: #ffdd40;
+            text-shadow: 3px 3px 0 #d43f3f;
+            margin-bottom: 15px;
+        }
+        h2 {
+            color: #a6e3ff;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        .scene-img {
+            width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 15px;
+            margin: 15px 0;
+            border: 5px solid white;
+            background: linear-gradient(145deg, #cce7ff, #e6f2ff);
+        }
+        .cover-img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: contain;
+            border-radius: 15px;
+            margin: 15px 0;
+            border: 8px solid #ffcc5c;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+        }
+        .final-img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 15px;
+            margin: 15px 0;
+            border: 8px solid gold;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+            background: linear-gradient(145deg, #e6f2ff, #ffffff);
+        }
+        .dialogue {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #222;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            font-size: 1.3rem;
+            border: 3px dashed #d43f3f;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 4px solid #fff;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            background: linear-gradient(to right, #ffcc00, #ff9966);
+            box-shadow: 0 5px 15px rgba(255, 100, 100, 0.4);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .option-btn.wrong {
+            background: #888;
+            animation: shake 0.4s;
+        }
+        .option-btn.correct {
+            background: #00cc66;
+            animation: pulse 0.4s;
+        }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-8px);} 75% {transform: translateX(8px);} }
+        @keyframes pulse { 0% {transform: scale(1);} 50% {transform: scale(1.03);} 100% {transform: scale(1);} }
+        .santa-img {
+            width: 100px;
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+        }
+        .elf-img {
+            width: 80px;
+            position: absolute;
+            bottom: 20px;
+            left: 15px;
+        }
+        .hidden {
+            display: none;
+        }
+        .next-btn {
+            background: linear-gradient(to right, #00aaff, #0066cc);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 1.4rem;
+            margin-top: 20px;
+            cursor: pointer;
+            display: none;
+            border: 4px solid #a6e3ff;
+            font-family: 'Fredoka One', cursive;
+        }
+        .next-btn:hover {
+            background: linear-gradient(to right, #00ccff, #0088ff);
+        }
+        .score {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1a237e;
+            padding: 10px 15px;
+            border-radius: 12px;
+            z-index: 100;
+            border: 2px solid gold;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 1rem;
+            user-select: none;
+            z-index: -1;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        .progress {
+            font-size: 1.2rem;
+            margin: 10px;
+            color: #ffdd40;
+            background: rgba(26, 35, 126, 0.7);
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .word-learned {
+            display: inline-block;
+            background: white;
+            color: #1a237e;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 10px;
+            font-weight: bold;
+            border: 2px solid #ffcc5c;
+        }
+        .start-btn {
+            background: linear-gradient(to right, #ff4081, #ff5252);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 5px solid #fff;
+            margin-top: 20px;
+            box-shadow: 0 8px 0 #d43f3f;
+        }
+        .start-btn:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(to right, #ff79a9, #ff7979);
+            box-shadow: 0 12px 0 #d43f3f;
+        }
+    </style>
+</head>
+<body>
+    <div id="snow"></div>
+    
+    <div class="score">Elves: <span id="score">0</span>/10</div>
+    <div class="progress">Question: <span id="current">1</span>/10</div>
+
+    <!-- ЭКРАН 1: Обложка -->
+    <div id="screen1" class="screen active-screen">
+        <h1>Find Santa's Elves!</h1>
+        <img src="https://i.pinimg.com/736x/3a/66/dc/3a66dc28e7b8e496b4995b16dc943e92.jpg" alt="Santa and elves" class="cover-img">
+        <div class="dialogue">
+            <p><strong>Santa:</strong> Oh no! My 10 elves are hiding in the winter town! Help me find them by answering easy questions about winter. Can you help me?</p>
+        </div>
+        <button class="start-btn" onclick="startGame()">Start Adventure!</button>
+    </div>
+
+    <!-- ЭКРАН 2: Каток -->
+    <div id="screen2" class="screen">
+        <h2>🎿 Ice Rink</h2>
+        <img src="https://i.pinimg.com/736x/57/17/66/571766fdd13bf117196a7e99c2cae53e.jpg" alt="Ice skates" class="scene-img">
+        <div class="dialogue">
+            <p>What do you wear on ice?</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, true)">Ice skates</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Swimsuit</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Sandals</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(3)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+    </div>
+
+    <!-- ЭКРАН 3: Снеговик -->
+    <div id="screen3" class="screen">
+        <h2>⛄ Snowman</h2>
+        <img src="https://i.pinimg.com/1200x/66/9c/8d/669c8df21334b90f383f2bef2cff3ba4.jpg" alt="Snowman" class="scene-img">
+        <div class="dialogue">
+            <p>A snowman has a carrot for his...</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Hat</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Nose</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Hand</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(4)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+        <img src="https://i.imgur.com/2qLqQqt.png" alt="Elf" class="elf-img hidden" id="elf3">
+    </div>
+
+    <!-- ЭКРАН 4: Напиток -->
+    <div id="screen4" class="screen">
+        <h2>🏡 Warm Drink</h2>
+        <img src="https://i.pinimg.com/736x/60/73/60/6073600072e248739e16cd6250cae30f.jpg" alt="Hot chocolate" class="scene-img">
+        <div class="dialogue">
+            <p>What hot drink do we drink in winter?</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Ice water</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Hot chocolate</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Cold juice</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(5)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+    </div>
+
+    <!-- ЭКРАН 5: Варежки -->
+    <div id="screen5" class="screen">
+        <h2>🧤 Cold Hands</h2>
+        <img src="https://i.pinimg.com/736x/e5/c7/2b/e5c72b6b9aa2ab643d54a34f64128ab7.jpg" alt="Mittens" class="scene-img">
+        <div class="dialogue">
+            <p>We wear these on our hands in winter.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Socks</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Mittens</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Shoes</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(6)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+        <img src="https://i.imgur.com/2qLqQqt.png" alt="Elf" class="elf-img hidden" id="elf5">
+    </div>
+
+    <!-- ЭКРАН 6: Снежки -->
+    <div id="screen6" class="screen">
+        <h2>🥶 Snow Fun</h2>
+        <img src="https://i.pinimg.com/1200x/8a/e2/77/8ae27734157288e016b03b2e71b4639d.jpg" alt="Snowball fight" class="scene-img">
+        <div class="dialogue">
+            <p>Children make balls from snow and throw them.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, true)">Snowball fight</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Snow swimming</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Ice eating</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(7)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+    </div>
+
+    <!-- ЭКРАН 7: Санки -->
+    <div id="screen7" class="screen">
+        <h2>🛷 Down the Hill</h2>
+        <img src="https://i.pinimg.com/1200x/c3/3c/27/c33c276849efd8471b9768857a2d28af.jpg" alt="Sled" class="scene-img">
+        <div class="dialogue">
+            <p>We sit on this and go down snowy hills.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Bicycle</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Sled</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Car</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(8)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+        <img src="https://i.imgur.com/2qLqQqt.png" alt="Elf" class="elf-img hidden" id="elf7">
+    </div>
+
+    <!-- ЭКРАН 8: Ёлка -->
+    <div id="screen8" class="screen">
+        <h2>🎄 Christmas Tree</h2>
+        <img src="https://i.pinimg.com/736x/03/f1/e2/03f1e236206c7da210483ec0698553df.jpg" alt="Christmas decorations" class="scene-img">
+        <div class="dialogue">
+            <p>We put these on a Christmas tree.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Spoons</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Baubles</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Shoes</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(9)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+    </div>
+
+    <!-- ЭКРАН 9: Снежный ангел -->
+    <div id="screen9" class="screen">
+        <h2>❄️ In the Snow</h2>
+        <img src="https://i.pinimg.com/1200x/67/14/a5/6714a5db6464357eb0c032971d55ab0d.jpg" alt="Snow angel" class="scene-img">
+        <div class="dialogue">
+            <p>You lie in snow and move your arms and legs.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Snow swimming</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Snow angel</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Snow sleeping</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(10)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+        <img src="https://i.imgur.com/2qLqQqt.png" alt="Elf" class="elf-img hidden" id="elf9">
+    </div>
+
+    <!-- ЭКРАН 10: Шапка -->
+    <div id="screen10" class="screen">
+        <h2>🧢 Cold Head</h2>
+        <img src="https://i.pinimg.com/736x/b7/9e/a3/b79ea33da15abb701123c11b50ed31d0.jpg" alt="Winter hat" class="scene-img">
+        <div class="dialogue">
+            <p>We wear this on our head in winter.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, true)">Winter hat</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Summer cap</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Baseball cap</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(11)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+    </div>
+
+    <!-- ЭКРАН 11: Лёд - НОВАЯ КАРТИНКА -->
+    <div id="screen11" class="screen">
+        <h2>🧊 Slippery</h2>
+        <img src="https://i.pinimg.com/736x/90/f1/41/90f1412729b56939863458fa3609a08b.jpg" alt="Ice" class="scene-img">
+        <div class="dialogue">
+            <p>In winter, water becomes this. It's cold and slippery.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Fire</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Ice</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Sand</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(12)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+        <img src="https://i.imgur.com/2qLqQqt.png" alt="Elf" class="elf-img hidden" id="elf11">
+    </div>
+
+    <!-- ЭКРАН 12: Подарок - НОВАЯ КАРТИНКА -->
+    <div id="screen12" class="screen">
+        <h2>🎁 Christmas Gift</h2>
+        <img src="https://i.pinimg.com/736x/7d/77/b0/7d77b0f21e36544b30c2151db2bf51ed.jpg" alt="Present" class="scene-img">
+        <div class="dialogue">
+            <p>Santa brings this for children on Christmas.</p>
+        </div>
+        <div class="options">
+            <button class="option-btn" onclick="checkAnswer(this, false)">Homework</button>
+            <button class="option-btn" onclick="checkAnswer(this, true)">Present</button>
+            <button class="option-btn" onclick="checkAnswer(this, false)">Vegetables</button>
+        </div>
+        <button class="next-btn" onclick="nextScreen(13)">Next →</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+    </div>
+
+    <!-- ЭКРАН 13: Финал с обложкой -->
+    <div id="screen13" class="screen">
+        <h1>🎅 Well Done!</h1>
+        <img src="https://i.pinimg.com/736x/3a/66/dc/3a66dc28e7b8e496b4995b16dc943e92.jpg" alt="Santa and elves celebration" class="final-img">
+        <div class="dialogue">
+            <p><strong>Santa:</strong> Thank you! You found all 10 elves! Now we're ready for Christmas! Merry Christmas!</p>
+            <p style="color: #1a237e; margin-top: 15px; font-size: 1.8rem;">Score: <span id="finalScore">0</span>/10</p>
+            <p style="margin-top: 15px; font-weight: bold;">Words you learned:</p>
+            <div>
+                <span class="word-learned">ice skates</span>
+                <span class="word-learned">snowman</span>
+                <span class="word-learned">hot chocolate</span>
+                <span class="word-learned">mittens</span>
+                <span class="word-learned">snowball</span>
+                <span class="word-learned">sled</span>
+                <span class="word-learned">baubles</span>
+                <span class="word-learned">snow angel</span>
+                <span class="word-learned">winter hat</span>
+                <span class="word-learned">ice</span>
+                <span class="word-learned">present</span>
+            </div>
+        </div>
+        <button class="start-btn" onclick="location.reload()" style="margin-top: 20px;">Play Again!</button>
+        <img src="https://i.imgur.com/8QnWwzL.png" alt="Santa" class="santa-img">
+        <img src="https://i.imgur.com/2qLqQqt.png" alt="Elf" class="elf-img">
+    </div>
+
+    <script>
+        let currentScreen = 1;
+        let score = 0;
+        const totalQuestions = 10;
+
+        function createSnow() {
+            const snowContainer = document.getElementById('snow');
+            for (let i = 0; i < 50; i++) {
+                let snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                snowflake.style.fontSize = Math.random() * 10 + 8 + 'px';
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        function startGame() {
+            nextScreen(2);
+            createSnow();
+            document.querySelector('.score').style.display = 'block';
+            document.querySelector('.progress').style.display = 'inline-block';
+        }
+
+        function checkAnswer(button, isCorrect) {
+            const allButtons = button.parentElement.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                score++;
+                document.getElementById('score').textContent = score;
+                const elf = document.getElementById('elf' + currentScreen);
+                if (elf) elf.classList.remove('hidden');
+            } else {
+                button.classList.add('wrong');
+            }
+
+            const nextBtn = button.parentElement.nextElementSibling;
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextScreen(screenNum) {
+            document.getElementById('screen' + currentScreen).classList.remove('active-screen');
+            currentScreen = screenNum;
+            document.getElementById('screen' + currentScreen).classList.add('active-screen');
+            
+            // Обновляем номер вопроса
+            if (currentScreen >= 2 && currentScreen <= 12) {
+                document.getElementById('current').textContent = currentScreen - 1;
+            }
+            
+            if (currentScreen === 13) {
+                document.getElementById('finalScore').textContent = score;
+            }
+        }
+    </script>
+</body>
+</html>
